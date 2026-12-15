@@ -1,4 +1,4 @@
-@@ -17,72 +17,108 @@ var hop = map[string]bool{"Connection": true, "Keep-Alive": true, "Proxy-Authent
+@@ -17,72 +17,108 @@
 
  func copyHeaders(destination, source http.Header) {
  	excluded := map[string]bool{}
