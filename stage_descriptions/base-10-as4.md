@@ -78,8 +78,8 @@ its original body bytes, including any invalid UTF-8.
 
 For either denial, send `Content-Type: application/json`, the corresponding
 `X-WAF-Match`, and the standard error shape. Release no origin bytes or origin
-headers, including `X-Request-Id`. Error content must not echo the protected
-match.
+headers, including `X-Request-Id` and `Set-Cookie`. Error content must not echo
+the protected match.
 
 A protected response match identifies content the policy says must not leave.
 Response checks remain enforced when policy `mode` is `log`: a response denial

@@ -50,6 +50,7 @@ Send the current separate inspection inputs, using normalized forms when
 enabled. Input ordering may vary. Preserve every input and its boundary. Send
 configured header inspection values inside `inputs`, but do not copy the
 client's HTTP headers, authentication, or policy into the detector request.
+Media-type names are case-insensitive, so `Application/JSON` is accepted too.
 
 Health checks and requests rejected during input validation make no detector
 call and include no detector diagnostic headers. An origin `400` response is
@@ -128,6 +129,9 @@ succeeds. The tester also verifies that:
 - Exact cutoffs and zero scores work with scripted detector responses. A score
   of `70` with cutoff `70` blocks with `ml_score`.
 - Denylist matches still trigger a detector call.
+- An ML match in log mode reaches the origin unchanged and reports
+  `X-WAF-Match: ml_score`.
+- Client headers such as `X-Client-Tag` stay off detector requests.
 - Invalid responses, redirects, errors, and incomplete replies trigger fallback.
   If the detector returns `503`, an otherwise unmatched request reaches the origin.
 - The complete detector call respects the 200 ms deadline, including trickled

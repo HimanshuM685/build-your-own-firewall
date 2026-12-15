@@ -42,6 +42,9 @@ body to the client. If the origin connection fails or its response cannot be
 read completely, return HTTP `502` with `Content-Type: application/json`,
 `X-WAF-Match: origin_unavailable`, and the JSON error body shown above.
 
+Media-type names are case-insensitive: `Application/JSON` and
+`application/json` identify the same media type on firewall errors.
+
 ### Header handling
 
 **Hop-by-hop headers** control one connection. A client's `Connection: close`
@@ -62,7 +65,9 @@ names, names listed in `Connection`, and the `X-WAF-` prefix case-insensitively:
   diagnostics, such as `X-WAF-Match: origin_unavailable`. Later stages introduce
   additional diagnostics.
 
-Preserve all remaining application headers.
+Preserve all remaining application headers. These rules remove received
+connection controls. Your outgoing connection may independently use its own
+`Connection: close`.
 
 ### Tests
 

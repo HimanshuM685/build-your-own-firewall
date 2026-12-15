@@ -1,4 +1,4 @@
-@@ -17,72 +17,108 @@
+@@ -17,72 +17,108 @@ var hop = map[string]bool{"Connection": true, "Keep-Alive": true, "Proxy-Authent
 
  func copyHeaders(destination, source http.Header) {
  	excluded := map[string]bool{}
@@ -89,6 +89,7 @@
  			return
  		}
  		copyHeaders(request.Header, r.Header)
+ 		request.Header.Add("Via", strings.TrimPrefix(r.Proto, "HTTP/")+" course-waf")
  		response, err := client.Do(request)
  		if err != nil {
  			reject(w, 502, "origin_unavailable", diagnostics)
@@ -107,4 +108,3 @@
  		}
  		w.WriteHeader(response.StatusCode)
  		w.Write(content)
- 	})

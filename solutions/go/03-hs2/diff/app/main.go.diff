@@ -1,4 +1,4 @@
-@@ -1,51 +1,94 @@
+@@ -1,52 +1,95 @@
  package main
 
  import (
@@ -59,19 +59,20 @@
 +		diagnostics := http.Header{}
 +		var reader io.Reader = r.Body
 +		body, err := io.ReadAll(reader)
++		if err != nil {
++			reject(w, 400, "invalid_request", diagnostics)
++			return
++		}
++		request, err := http.NewRequestWithContext(r.Context(), r.Method, strings.TrimRight(*origin, "/")+r.URL.RequestURI(), bytes.NewReader(body))
  		if err != nil {
 -			http.Error(w, "origin unavailable", 502)
-+			reject(w, 400, "invalid_request", diagnostics)
++			reject(w, 502, "origin_unavailable", diagnostics)
  			return
  		}
 -		request.Header = r.Header.Clone()
 -		request.ContentLength = r.ContentLength
-+		request, err := http.NewRequestWithContext(r.Context(), r.Method, strings.TrimRight(*origin, "/")+r.URL.RequestURI(), bytes.NewReader(body))
-+		if err != nil {
-+			reject(w, 502, "origin_unavailable", diagnostics)
-+			return
-+		}
 +		copyHeaders(request.Header, r.Header)
+ 		request.Header.Add("Via", strings.TrimPrefix(r.Proto, "HTTP/")+" course-waf")
  		response, err := client.Do(request)
  		if err != nil {
 -			http.Error(w, "origin unavailable", 502)

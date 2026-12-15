@@ -52,10 +52,19 @@ the supplied origin URL.
 
 | Direction | Preserve                                                                                              | Adjust                                                    |
 | --------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Request   | Method, path, query, body bytes, and end-to-end headers, including `Authorization` and `Content-Type` | The upstream `Host` must name the origin host and port.   |
-| Response  | Status, body bytes, and end-to-end headers, including `Content-Type` and `X-Request-Id`               | `Content-Length` must describe the body you actually send. |
+| Request   | Method, path, query, body bytes, and end-to-end headers, including `Authorization` and `Content-Type` | Set `Host` to the origin host and port. Append `Via`.   |
+| Response  | Status, body bytes, and end-to-end headers, including `Content-Type` and `X-Request-Id`               | `Content-Length` describes the body sent, with the `204`/`304` exceptions below. |
 
 Preserve JSON whitespace and escaping, empty bodies, and unknown fields.
+
+Do not send `Content-Length` on HTTP `204`. On HTTP `304`, it describes the
+corresponding `200` representation, not the empty response body. You may preserve
+a valid origin-supplied length on `304`; otherwise omit it.
+
+Append a `Via` entry to each forwarded request, preserving any incoming entries.
+An entry records the received HTTP version and a name for your firewall, for
+example `Via: 1.1 course-waf`. The name is your choice. Adding `Via` to responses
+is optional for this reverse proxy.
 
 Relay origin HTTP error and redirect responses. These are complete HTTP
 responses from the origin, including statuses such as `400` and `500`. A
@@ -68,9 +77,12 @@ Run `codecrafters test`. The tester verifies that:
 
 - The search and article requests above return the expected application
   responses.
-- All five methods preserve request bytes and application headers.
+- All five methods preserve request bytes and application headers, including
+  JSON escaping.
+- Forwarded requests append `Via` while preserving existing entries.
+- `204` and `304` responses follow their special `Content-Length` rules.
 - Origin error and redirect responses are relayed unchanged. An origin `400`
-  remains `400`.
+  remains `400`, and a complete `500` remains `500`.
 
 ### Notes
 

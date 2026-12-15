@@ -45,7 +45,9 @@ Add this optional field:
 When configured, read no more than the limit plus one byte. Measure original
 body bytes. A decoded character count does not apply. A body larger than the
 limit returns HTTP `413` and `error.rule: "body_too_large"`. A body exactly at
-the limit remains eligible for inspection.
+the limit remains eligible for inspection. Reject an oversized body without
+waiting for the remaining bytes to arrive. You may reject immediately when the
+declared `Content-Length` exceeds the limit.
 
 For a nonempty body, replace the earlier raw-body inspection input with:
 
@@ -56,9 +58,12 @@ For a nonempty body, replace the earlier raw-body inspection input with:
 | `text/plain`                        | The original UTF-8 text, without percent or plus decoding                     |
 
 Ignore media-type case and parameters such as `; charset=utf-8`. Decode form
-values with the same one-layer percent and plus decoding as for queries. A form
-field without `=` contributes an empty value. JSON keys, numbers, booleans, and
-null do not contribute strings. Keep the path, query, and configured header
+values with the same one-layer percent and plus decoding as for queries.
+Validate form field names with the same decoding too: malformed percent escapes
+or invalid decoded UTF-8 in either names or values return `invalid_request`.
+Only decoded values contribute inspection inputs. A form field without `=`
+contributes an empty value. JSON keys, numbers, booleans, and null do not
+contribute strings. Keep the path, query, and configured header
 inputs, then apply the earlier normalization to every inspection input when
 enabled.
 

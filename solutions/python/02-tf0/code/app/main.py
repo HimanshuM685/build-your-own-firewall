@@ -27,6 +27,7 @@ def main():
                 for key, value in self.headers.items():
                     if key.lower() not in {"host", "content-length"}:
                         connection.putheader(key, value)
+                connection.putheader("Via", self.request_version.removeprefix("HTTP/") + " course-waf")
                 connection.putheader("Content-Length", str(len(body)))
                 connection.endheaders(body)
                 with connection.getresponse() as response:
@@ -35,7 +36,8 @@ def main():
                     for key, value in response.getheaders():
                         if key.lower() != "content-length":
                             self.send_header(key, value)
-                    self.send_header("Content-Length", str(len(content)))
+                    if response.status not in (204, 304):
+                        self.send_header("Content-Length", str(len(content)))
                     self.end_headers()
                     self.wfile.write(content)
             finally:

@@ -96,6 +96,7 @@ With the policy above:
 | ----------------- | --------------- | -------- | ----------------- |
 | `/search`         | 3               | 70       | `combined_scores` |
 | `/articles`       | 3               | 70       | Allow             |
+| `/articles`       | 3               | 80       | Allow             |
 | `/articles/extra` | 3               | 70       | `combined_scores` |
 | `/articles`       | 0               | 95       | `ml_high`         |
 | `/search`         | 5               | 10       | `heuristic_high`  |
@@ -122,6 +123,8 @@ Run `codecrafters test`. The tester verifies that:
   the heuristic floor.
 - With heuristic score `3` and scripted ML score `70`, `/search` selects
   `combined_scores` while `/articles` passes under its route thresholds.
+- With heuristic score `3` and ML score `80`, `POST /articles` still passes:
+  the route's `heuristic_medium` is `5`, even though `ml_medium` is met.
 - Denylist matches retain precedence, and detector outages use the earlier
   fallback rules.
 - The earlier ML-only probe scoring `77`, with no heuristic evidence, is allowed

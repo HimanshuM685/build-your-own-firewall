@@ -56,6 +56,7 @@ For this stage, the tester uses an empty policy (`{}`) and verifies that:
 - `GET /health` returns HTTP `200` within five seconds of startup, counting
   until the full response arrives.
 - Repeated health checks succeed, each within a three-second deadline.
+- Health checks send no requests to a reachable origin either.
 
 ### Notes
 

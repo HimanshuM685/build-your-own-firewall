@@ -31,6 +31,7 @@ func main() {
 		}
 		request.Header = r.Header.Clone()
 		request.ContentLength = r.ContentLength
+		request.Header.Add("Via", strings.TrimPrefix(r.Proto, "HTTP/")+" course-waf")
 		response, err := client.Do(request)
 		if err != nil {
 			http.Error(w, "origin unavailable", 502)
