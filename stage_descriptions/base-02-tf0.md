@@ -59,7 +59,7 @@ Preserve JSON whitespace and escaping, empty bodies, and unknown fields.
 
 Do not send `Content-Length` on HTTP `204`. On HTTP `304`, it describes the
 corresponding `200` representation, not the empty response body. You may preserve
-a valid origin-supplied length on `304`; otherwise omit it.
+a valid origin-supplied length on `304`. Otherwise omit it.
 
 Append a `Via` entry to each forwarded request, preserving any incoming entries.
 An entry records the received HTTP version and a name for your firewall, for
