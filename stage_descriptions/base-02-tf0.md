@@ -1,5 +1,5 @@
-In this stage, you'll forward HTTP requests and responses between a client and
-the protected application.
+In this stage, you'll implement a reverse proxy that forwards HTTP requests and
+responses between a client and the protected application.
 
 ### Why proxy requests first?
 
@@ -59,7 +59,7 @@ Preserve JSON whitespace and escaping, empty bodies, and unknown fields.
 
 Do not send `Content-Length` on HTTP `204`. On HTTP `304`, it describes the
 corresponding `200` representation, not the empty response body. You may preserve
-a valid origin-supplied length on `304`; otherwise omit it.
+a valid origin-supplied length on `304`. Otherwise omit it.
 
 Append a `Via` entry to each forwarded request, preserving any incoming entries.
 An entry records the received HTTP version and a name for your firewall, for
@@ -81,8 +81,9 @@ Run `codecrafters test`. The tester verifies that:
   JSON escaping.
 - Forwarded requests append `Via` while preserving existing entries.
 - `204` and `304` responses follow their special `Content-Length` rules.
-- Origin error and redirect responses are relayed unchanged. An origin `400`
-  remains `400`, and a complete `500` remains `500`.
+- Origin error and redirect responses keep their status and body bytes, apply
+  the response header rules above, and are not followed. An origin `400` stays
+  `400`, and a complete `500` stays `500`.
 
 ### Notes
 
