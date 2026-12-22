@@ -1,5 +1,5 @@
-In this stage, you'll forward HTTP requests and responses between a client and
-the protected application.
+In this stage, you'll implement a reverse proxy that forwards HTTP requests and
+responses between a client and the protected application.
 
 ### Why proxy requests first?
 
@@ -81,8 +81,9 @@ Run `codecrafters test`. The tester verifies that:
   JSON escaping.
 - Forwarded requests append `Via` while preserving existing entries.
 - `204` and `304` responses follow their special `Content-Length` rules.
-- Origin error and redirect responses are relayed unchanged. An origin `400`
-  remains `400`, and a complete `500` remains `500`.
+- Origin error and redirect responses keep their status and body bytes, apply
+  the response header rules above, and are not followed. An origin `400` stays
+  `400`, and a complete `500` stays `500`.
 
 ### Notes
 
