@@ -62,27 +62,27 @@ For every origin response, including error statuses, read at most
 Size takes precedence over pattern inspection. Scan the body as UTF-8 text,
 replacing invalid bytes for inspection only. When the body parses as JSON, also
 check each decoded string, including object keys, at every depth and across
-duplicate keys, because escapes can hide a secret from raw-text matching.
-Nonstandard constants and malformed bodies are not valid JSON, so they take the
+duplicate keys, since escapes can hide a secret from raw-text matching.
+Nonstandard constants and malformed bodies are not valid JSON and take the
 raw-text path. Do not join strings, normalize text, or decode percent or base64
 content. An allowed response keeps its bytes, even invalid UTF-8.
 
 For either denial, send `Content-Type: application/json`, the matching
-`X-WAF-Match`, and the standard error shape, with no origin bytes or headers,
-including `X-Request-Id` and `Set-Cookie`, and no echo of the protected match.
+`X-WAF-Match`, and the standard error shape, with no origin bytes or headers
+(including `X-Request-Id` and `Set-Cookie`) and no echo of the protected match.
 
 Response checks remain enforced in `log` mode: a denial still blocks the
 response and replaces any earlier log-mode `X-WAF-Match`. Preserve
 request-detection diagnostics, including heuristic and ML scores, fired signals,
 and detector status. Without `response`, retain earlier relay behavior. A body
-that ends before its declared length is `502` `origin_unavailable`, unless the
+that ends before its declared length is `502` `origin_unavailable` unless the
 size denial above applies.
 
 ### Library behavior
 
 **Python:** `json.loads` keeps only the last value for a repeated key, so use
-`object_pairs_hook` to see every pair, nested keys included. A body that fails
-parsing still gets a raw-text scan. See the
+`object_pairs_hook` to see every pair, nested keys included. Bodies that fail
+parsing still get a raw-text scan. See the
 [JSON decoder documentation](https://docs.python.org/3.14/library/json.html#standard-compliance-and-interoperability).
 
 **Go:** Unmarshalling into a map hides earlier duplicate-key values.
@@ -96,11 +96,11 @@ when validation fails. See the
 Run `codecrafters test`. The tester verifies that:
 
 - The debug response is withheld before any origin content escapes.
-- Escaped values and keys, including `"\u0049NTERNAL_KEY_7F2A"`, are caught
-  after decoding, and duplicate keys are inspected.
+- Escaped values and keys, including `"\u0049NTERNAL_KEY_7F2A"`, and duplicate
+  keys are caught after decoding.
 - Nonstandard constants use raw-text fallback, and invalid UTF-8 is inspected.
 - Oversized responses are withheld, and denials replace log-mode matches.
-- Clean responses pass unchanged, including one with just `INTERNAL_`.
+- Clean responses pass unchanged, including one holding only `INTERNAL_`.
 
 ### Notes
 
