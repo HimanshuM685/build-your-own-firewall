@@ -64,8 +64,8 @@ replacing invalid bytes for inspection only. When the body parses as JSON, also
 check each decoded string, including object keys, at every depth and across
 duplicate keys, because escapes can hide a secret from raw-text matching.
 Nonstandard constants and malformed bodies are not valid JSON, so they take the
-raw-text path. Do not join strings or decode percent or base64 content. An
-allowed response keeps its bytes, even invalid UTF-8.
+raw-text path. Do not join strings, normalize text, or decode percent or base64
+content. An allowed response keeps its bytes, even invalid UTF-8.
 
 For either denial, send `Content-Type: application/json`, the matching
 `X-WAF-Match`, and the standard error shape, with no origin bytes or headers,
