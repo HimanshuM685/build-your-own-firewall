@@ -57,8 +57,8 @@ input. Do not combine their boundaries or decode percent escapes yet.
 
 - **Matching order:** Evaluate `denylist` rules in policy order. The first
   matching `term` wins, whichever input holds it.
-- **Defaults:** Omit `mode` for `block`. An empty or missing `denylist` adds no
-  matches. Keep the proxy behavior from earlier stages.
+- **Defaults:** If `mode` is omitted, use `block`. An empty or missing `denylist`
+  adds no matches. Keep the proxy behavior from earlier stages.
 
 ### Expected decisions
 

@@ -67,7 +67,7 @@ Nonstandard constants and malformed bodies are not valid JSON and take the
 raw-text path. Do not join strings, normalize text, or decode percent or base64
 content. An allowed response keeps its bytes, even invalid UTF-8.
 
-For either denial, send `Content-Type: application/json`, the matching
+For all three errors above, send `Content-Type: application/json`, the matching
 `X-WAF-Match`, and the standard error shape, with no origin bytes or headers
 (including `X-Request-Id` and `Set-Cookie`) and no echo of the protected match.
 
