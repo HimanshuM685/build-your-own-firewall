@@ -12,5 +12,8 @@ set -e # Exit early if any commands fail
 #
 # - Edit this to change how your program runs locally
 # - Edit .codecrafters/run.sh to change how your program runs remotely
-NODE_PATH="$(dirname "$0")/node_modules" \
-exec node "$(dirname "$0")/app/main.js" "$@"
+PROJECT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+if [ "$(basename "$PROJECT_DIR")" = ".codecrafters" ]; then
+  PROJECT_DIR="$(dirname "$PROJECT_DIR")"
+fi
+NODE_PATH="$PROJECT_DIR/node_modules" exec node "$PROJECT_DIR/app/main.js" "$@"
